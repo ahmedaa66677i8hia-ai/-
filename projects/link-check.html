@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كاشف الروابط المشبوهة | أحمد عاطف عطاالله</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<main>
+<a href="../index.html#projects">→ العودة للصفحة الشخصية</a>
+<h1>كاشف الروابط المشبوهة</h1>
+<p class="lead">الصق رابطاً لترى علامات التصيّد الموجودة فيه. الأداة لا تفتح الرابط.</p>
+<div class="box">
+<form id="form">
+<label for="url">الرابط</label>
+<input id="url" type="text" placeholder="http://example.com/login">
+<button type="submit">افحص</button>
+</form>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<ul id="found"></ul>
+</div>
+<div class="box">
+<h2>كيف تعمل الأداة</h2>
+<ul><li>تحلّل شكل الرابط: البروتوكول، واسم النطاق، والمسار.</li><li>تبحث عن علامات معروفة: عنوان IP بدل الاسم، رمز @، روابط مختصرة، أسماء مقلّدة.</li><li>عدم وجود علامات لا يعني أن الرابط آمن.</li></ul>
+<p class="note">مشروع تدريبي صغير مرتبط بشهادة <a href="../certs/intro-cybersecurity.pdf" target="_blank" rel="noopener">مقدمة في الأمن السيبراني</a> من إدراك. تعمل الأداة داخل متصفحك فقط، ولا ترسل أي بيانات.</p>
+</div>
+</main>
+<script>
+function inspect(text) {
+    const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
+    const url = new URL(hasScheme ? text : "https://" + text);
+    const host = url.hostname;
+    const found = [];
+    if (url.protocol === "http:") found.push("الاتصال غير مشفّر (http).");
+    if (url.username) found.push("يحتوي على @ لإخفاء العنوان الحقيقي.");
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) found.push("يستخدم عنوان IP بدل اسم الموقع.");
+    if (host.split(".").some(part => part.startsWith("xn--"))) found.push("اسم النطاق فيه حروف قد تقلّد حروفاً أخرى.");
+    else if (host.split(".").length > 4) found.push("نطاقات فرعية كثيرة.");
+    if ((host.match(/-/g) || []).length >= 3) found.push("شرطات كثيرة في اسم النطاق.");
+    if (/(^|\.)(bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly)$/.test(host)) found.push("رابط مختصر يخفي الوجهة.");
+    ["paypal", "google", "facebook", "instagram", "apple", "microsoft"].forEach(brand => {
+        const real = host === brand + ".com" || host.endsWith("." + brand + ".com");
+        if (host.includes(brand) && !real) found.push("الاسم " + brand + " موجود في نطاق ليس " + brand + ".com، فتأكد منه.");
+    });
+    if (/login|verify|free|prize|gift|secure-update/i.test(url.href)) found.push("كلمات يكثر استخدامها في رسائل التصيّد.");
+    return found;
+}
+document.getElementById("form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const verdict = document.getElementById("verdict");
+    const list = document.getElementById("found");
+    const text = document.getElementById("url").value.trim();
+    list.textContent = "";
+    if (!text) { verdict.textContent = "اكتب رابطاً أولاً."; return; }
+    let found;
+    try { if (/\s/.test(text) || !text.includes(".")) throw new Error("not a link"); found = inspect(text); } catch (e) { verdict.textContent = "هذا ليس رابطاً صحيحاً."; return; }
+    verdict.textContent = found.length ? "وجدت " + found.length + " من العلامات المشبوهة:" : "لم أجد علامات مشبوهة، وهذا لا يعني أنه آمن.";
+    found.forEach(t => { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); });
+});
+</script>
+</body>
+</html>

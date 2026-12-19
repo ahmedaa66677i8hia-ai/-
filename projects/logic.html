@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد جداول الحقيقة للدوائر المنطقية | أحمد عاطف عطاالله</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<main>
+<a href="../index.html#projects">→ العودة للصفحة الشخصية</a>
+<h1>مولّد جداول الحقيقة للدوائر المنطقية</h1>
+<p class="lead">اكتب تعبيراً منطقياً لترى جدول الحقيقة الكامل له، وهو أساس تصميم الدوائر الرقمية.</p>
+<div class="box">
+<form id="form">
+<label for="expression">التعبير المنطقي</label>
+<input id="expression" type="text" value="(A AND B) OR NOT C" autocomplete="off">
+<button type="submit">ولّد الجدول</button>
+</form>
+<p class="note">العمليات: <span dir="ltr">NOT ! · AND &amp; · XOR ^ · OR |</span> والأقواس. المتغيرات حروف إنجليزية مفردة، حتى خمسة.</p>
+<p class="verdict" id="message" aria-live="polite"></p>
+<table id="table" dir="ltr"></table>
+</div>
+<div class="box">
+<h2>كيف تعمل الأداة</h2>
+<ul><li>تقسم التعبير إلى رموز، ثم تحلّله بمحلّل نحوي كتبته الأداة دون استخدام eval.</li><li>تحترم أولوية العمليات: NOT ثم AND ثم XOR ثم OR.</li><li>تجرّب كل احتمالات المتغيرات وتحسب الناتج لكل منها.</li></ul>
+<p class="note">تعمل الأداة داخل متصفحك فقط، ولا ترسل أي بيانات.</p>
+</div>
+</main>
+<script>
+function compile(source) {
+    const text = source.toUpperCase().replace(/\bNOT\b/g, "!").replace(/\bAND\b/g, "&").replace(/\bXOR\b/g, "^").replace(/\bOR\b/g, "|").replace(/\s+/g, "");
+    let position = 0;
+    const names = new Set();
+    function binary(symbol, next, apply) {
+        let left = next();
+        while (text[position] === symbol) {
+            position++;
+            const a = left, b = next();
+            left = v => apply(a(v), b(v));
+        }
+        return left;
+    }
+    const or = () => binary("|", xor, (a, b) => a | b);
+    const xor = () => binary("^", and, (a, b) => a ^ b);
+    const and = () => binary("&", not, (a, b) => a & b);
+    function not() {
+        const c = text[position++];
+        if (c === "!") { const inner = not(); return v => inner(v) ^ 1; }
+        if (c === "(") {
+            const inner = or();
+            if (text[position++] !== ")") throw new Error("bracket");
+            return inner;
+        }
+        if (/^[A-Z]$/.test(c || "")) { names.add(c); return v => v[c]; }
+        throw new Error("symbol");
+    }
+    const result = or();
+    if (position !== text.length || names.size > 5) throw new Error("extra");
+    return { names: [...names].sort(), result };
+}
+function addRow(table, cells, tag) {
+    const row = table.insertRow();
+    cells.forEach(value => {
+        const cell = document.createElement(tag);
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+}
+function build() {
+    const table = document.getElementById("table");
+    const message = document.getElementById("message");
+    table.textContent = "";
+    let compiled;
+    try { compiled = compile(document.getElementById("expression").value); }
+    catch (e) { message.textContent = "التعبير غير صحيح، تأكد من الأقواس والعمليات."; return; }
+    const { names, result } = compiled;
+    addRow(table, [...names, "Output"], "th");
+    let ones = 0;
+    const total = 2 ** names.length;
+    for (let i = 0; i < total; i++) {
+        const values = {};
+        names.forEach((name, k) => { values[name] = (i >> (names.length - 1 - k)) & 1; });
+        const out = result(values);
+        ones += out;
+        addRow(table, [...names.map(n => values[n]), out], "td");
+    }
+    message.textContent = "الناتج يساوي 1 في " + ones + " من " + total + " حالة.";
+}
+document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); build(); });
+build();
+</script>
+</body>
+</html>

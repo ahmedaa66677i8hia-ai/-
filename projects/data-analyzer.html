@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محلل البيانات | أحمد عاطف عطاالله</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<main>
+<a href="../index.html#projects">→ العودة للصفحة الشخصية</a>
+<h1>محلل البيانات</h1>
+<p class="lead">أدخل أرقاماً أو ارفع ملف CSV لتحصل على الإحصاءات الأساسية ورسم بياني للتوزيع.</p>
+<div class="box">
+<label for="file">ملف CSV (اختياري)</label>
+<input id="file" type="file" accept=".csv,.txt">
+<p id="columnRow" hidden><label for="column">العمود</label> <select id="column"></select></p>
+<label for="data">الأرقام (افصل بينها بمسافة أو فاصلة أو سطر جديد)</label>
+<textarea id="data" rows="5">72 85 90 66 78 88 95 70 82 86</textarea>
+<button type="button" id="run">حلّل</button>
+<p class="verdict" id="message" aria-live="polite"></p>
+<table id="results"></table>
+<div class="chart" id="chart"></div>
+</div>
+<div class="box">
+<h2>كيف تعمل الأداة</h2>
+<ul><li>تقرأ الأرقام من الحقل أو من العمود الذي تختاره من ملف CSV.</li><li>تحسب العدد، وأصغر وأكبر قيمة، والمتوسط، والوسيط، والانحراف المعياري للمجتمع.</li><li>تقسم القيم إلى فئات متساوية وترسم عدد القيم في كل فئة.</li></ul>
+<p class="note">تعمل الأداة داخل متصفحك فقط، ولا ترسل أي بيانات.</p>
+</div>
+</main>
+<script>
+function toNumbers(text) {
+    const latin = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".");
+    return latin.split(/[\s,;،]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+}
+function stats(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const n = sorted.length;
+    const mean = sorted.reduce((s, v) => s + v, 0) / n;
+    const median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+    const deviation = Math.sqrt(sorted.reduce((s, v) => s + (v - mean) ** 2, 0) / n);
+    return { n, min: sorted[0], max: sorted[n - 1], mean, median, deviation };
+}
+const round = v => String(Math.round(v * 100) / 100);
+function cell(row, text) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    row.appendChild(td);
+}
+function run() {
+    const values = toNumbers(document.getElementById("data").value);
+    const table = document.getElementById("results");
+    const chart = document.getElementById("chart");
+    table.textContent = "";
+    chart.textContent = "";
+    document.getElementById("message").textContent = values.length ? "" : "لا توجد أرقام للتحليل.";
+    if (!values.length) return;
+    const s = stats(values);
+    [["عدد القيم", s.n], ["أصغر قيمة", s.min], ["أكبر قيمة", s.max], ["المتوسط", s.mean], ["الوسيط", s.median], ["الانحراف المعياري", s.deviation]].forEach(([name, value]) => {
+        const row = table.insertRow();
+        cell(row, name);
+        cell(row, round(value));
+    });
+    const bins = s.max === s.min ? 1 : Math.min(8, Math.ceil(Math.sqrt(s.n)));
+    const width = (s.max - s.min) / bins || 1;
+    const counts = new Array(bins).fill(0);
+    values.forEach(v => counts[Math.min(bins - 1, Math.floor((v - s.min) / width))]++);
+    const top = Math.max(...counts);
+    counts.forEach((count, i) => {
+        const column = document.createElement("div");
+        const bar = document.createElement("span");
+        const label = document.createElement("small");
+        bar.style.height = (count / top * 130) + "px";
+        bar.title = count;
+        label.textContent = count + " : " + round(s.min + i * width) + "+";
+        label.dir = "ltr";
+        column.append(bar, label);
+        chart.appendChild(column);
+    });
+}
+let rows = [];
+function useColumn(index) {
+    document.getElementById("data").value = rows.map(r => r[index]).filter(v => v && toNumbers(v).length === 1).join(" ");
+    run();
+}
+document.getElementById("file").addEventListener("change", async function () {
+    if (!this.files[0]) return;
+    const lines = (await this.files[0].text()).split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return;
+    const separator = lines[0].includes(";") ? ";" : lines[0].includes("\t") ? "\t" : ",";
+    rows = lines.map(l => l.split(separator).map(v => v.trim().replace(/^"|"$/g, "")));
+    const select = document.getElementById("column");
+    select.textContent = "";
+    rows[0].forEach((name, i) => {
+        if (rows.some(r => r[i] && toNumbers(r[i]).length === 1)) select.add(new Option(toNumbers(name).length ? "العمود " + (i + 1) : name || "العمود " + (i + 1), i));
+    });
+    document.getElementById("columnRow").hidden = !select.options.length;
+    if (select.options.length) useColumn(Number(select.value));
+    else document.getElementById("message").textContent = "لا يوجد عمود أرقام في الملف.";
+});
+document.getElementById("column").addEventListener("change", function () { useColumn(Number(this.value)); });
+document.getElementById("run").addEventListener("click", run);
+run();
+</script>
+</body>
+</html>

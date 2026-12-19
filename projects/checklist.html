@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قائمة فحص حماية الجهاز | أحمد عاطف عطاالله</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<main>
+<a href="../index.html#projects">→ العودة للصفحة الشخصية</a>
+<h1>قائمة فحص حماية الجهاز</h1>
+<p class="lead">علّم على ما طبّقته لتعرف مستوى حماية جهازك.</p>
+<div class="box">
+<div class="meter"><span id="bar"></span></div>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<label class="check"><input type="checkbox"><span>حدّثت نظام التشغيل والبرامج.</span></label>
+<label class="check"><input type="checkbox"><span>مضاد الفيروسات يعمل ومحدّث.</span></label>
+<label class="check"><input type="checkbox"><span>جدار الحماية مفعّل.</span></label>
+<label class="check"><input type="checkbox"><span>لكل حساب كلمة مرور مختلفة.</span></label>
+<label class="check"><input type="checkbox"><span>فعّلت التحقق بخطوتين على الحسابات المهمة.</span></label>
+<label class="check"><input type="checkbox"><span>عندي نسخة احتياطية من ملفاتي.</span></label>
+<label class="check"><input type="checkbox"><span>لا أثبّت برامج من مصادر غير معروفة.</span></label>
+<label class="check"><input type="checkbox"><span>أتأكد من الرابط قبل إدخال أي بيانات.</span></label>
+<label class="check"><input type="checkbox"><span>غيّرت كلمة مرور الراوتر الافتراضية.</span></label>
+<label class="check"><input type="checkbox"><span>شبكة الواي فاي محمية بتشفير WPA2 أو WPA3.</span></label>
+<button type="button" id="reset">ابدأ من جديد</button>
+</div>
+<div class="box">
+<h2>كيف تعمل الأداة</h2>
+<ul><li>عشر خطوات أساسية لتقليل خطر الاختراق.</li><li>تحسب نسبة ما طبّقته، وتحفظ اختياراتك في متصفحك.</li><li>القائمة للتوعية، ولا تفحص الجهاز نفسه.</li></ul>
+<p class="note">مشروع تدريبي صغير مرتبط بشهادة <a href="../certs/system-protection.pdf" target="_blank" rel="noopener">حماية الأنظمة من الاختراقات</a> من إدراك. تعمل الأداة داخل متصفحك فقط، ولا ترسل أي بيانات.</p>
+</div>
+</main>
+<script>
+const boxes = [...document.querySelectorAll("input[type=checkbox]")];
+const KEY = "security-checklist";
+function render() {
+    const done = boxes.filter(b => b.checked).length;
+    const percent = Math.round(done / boxes.length * 100);
+    const bar = document.getElementById("bar");
+    bar.style.width = percent + "%";
+    bar.style.background = percent < 50 ? "#c0392b" : percent < 80 ? "#d68910" : "#1e8449";
+    document.getElementById("verdict").textContent = "طبّقت " + done + " من " + boxes.length + " (" + percent + "%)";
+    try { localStorage.setItem(KEY, JSON.stringify(boxes.map(b => b.checked))); } catch (e) {}
+}
+try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+    boxes.forEach((b, i) => { b.checked = Boolean(saved[i]); });
+} catch (e) {}
+boxes.forEach(b => b.addEventListener("change", render));
+document.getElementById("reset").addEventListener("click", () => { boxes.forEach(b => { b.checked = false; }); render(); });
+render();
+</script>
+</body>
+</html>
