@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suspicious Link Checker | Ahmed Atef Attaallah</title>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<main>
+<a href="../../en.html#projects">← Back to portfolio</a>
+<h1>Suspicious Link Checker</h1>
+<p class="lead">Paste a link to see its phishing signs. The tool does not open the link.</p>
+<div class="box">
+<form id="form">
+<label for="url">Link</label>
+<input id="url" type="text" placeholder="http://example.com/login">
+<button type="submit">Check</button>
+</form>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<ul id="found"></ul>
+</div>
+<div class="box">
+<h2>How it works</h2>
+<ul><li>Analyzes the link structure: protocol, domain name and path.</li><li>Looks for known signs: an IP address instead of a name, the @ symbol, shortened links and imitated brand names.</li><li>Finding no signs does not mean the link is safe.</li></ul>
+<p class="note">A small practice project linked to my Edraak certificate <a href="../../certs/intro-cybersecurity.pdf" target="_blank" rel="noopener">Introduction to Cybersecurity</a>. The tool runs entirely in your browser and sends no data.</p>
+</div>
+</main>
+<script>
+function inspect(text) {
+    const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
+    const url = new URL(hasScheme ? text : "https://" + text);
+    const host = url.hostname;
+    const found = [];
+    if (url.protocol === "http:") found.push("The connection is not encrypted (http).");
+    if (url.username) found.push("It contains @, which can hide the real address.");
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) found.push("It uses an IP address instead of a site name.");
+    if (host.split(".").some(part => part.startsWith("xn--"))) found.push("The domain uses characters that may imitate others.");
+    else if (host.split(".").length > 4) found.push("Too many subdomains.");
+    if ((host.match(/-/g) || []).length >= 3) found.push("Too many hyphens in the domain name.");
+    if (/(^|\.)(bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly)$/.test(host)) found.push("A shortened link that hides the destination.");
+    ["paypal", "google", "facebook", "instagram", "apple", "microsoft"].forEach(brand => {
+        const real = host === brand + ".com" || host.endsWith("." + brand + ".com");
+        if (host.includes(brand) && !real) found.push("The name " + brand + " appears in a domain that is not " + brand + ".com. Verify it.");
+    });
+    if (/login|verify|free|prize|gift|secure-update/i.test(url.href)) found.push("Words often used in phishing messages.");
+    return found;
+}
+document.getElementById("form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const verdict = document.getElementById("verdict");
+    const list = document.getElementById("found");
+    const text = document.getElementById("url").value.trim();
+    list.textContent = "";
+    if (!text) { verdict.textContent = "Enter a link first."; return; }
+    let found;
+    try { if (/\s/.test(text) || !text.includes(".")) throw new Error("not a link"); found = inspect(text); } catch (e) { verdict.textContent = "This is not a valid link."; return; }
+    verdict.textContent = found.length ? "Suspicious signs found: " + found.length : "No suspicious signs found. That does not mean it is safe.";
+    found.forEach(t => { const li = document.createElement("li"); li.textContent = t; list.appendChild(li); });
+});
+</script>
+</body>
+</html>

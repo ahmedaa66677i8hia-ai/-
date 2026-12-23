@@ -1173,3 +1173,43 @@ ul {
     color: var(--blue);
     font-weight: 800;
 }
+
+/* زر اللغة */
+.lang-switch { border: 1px solid #f3c61499; color: var(--gold); border-radius: 8px; padding: 6px 14px; font-weight: 800; font-size: 13px; white-space: nowrap; margin-inline-start: auto; }
+.lang-switch:hover { background: #f3c6141f; }
+.nav-links { margin-inline-start: auto; }
+.nav-links + .lang-switch { margin-inline-start: 0; }
+@media(max-width:850px) { .lang-switch { margin-inline-start: auto; } }
+
+/* شريط الأرقام لا يبقى ملتصقاً حتى لا يغطي المحتوى */
+.stats { position: relative; top: auto; }
+.section { scroll-margin-top: 76px; }
+
+/* النسخة الإنجليزية: من اليسار إلى اليمين */
+[dir=ltr] .skip-link { right: auto; left: 8px; }
+[dir=ltr] .info-list span { text-align: right; }
+[dir=ltr] .stat { border-left: 0; border-right: 1px solid #ffffff20; }
+[dir=ltr] .stat:last-child, [dir=ltr] .stat:nth-child(2) { border-right-width: 0; }
+@media(min-width:641px) { [dir=ltr] .stat:nth-child(2) { border-right-width: 1px; } }
+[dir=ltr] .timeline { padding: 0 0 0 29px; border-right: 0; border-left: 3px solid var(--line); }
+[dir=ltr] .timeline-item:before { right: auto; left: -40px; }
+[dir=ltr] .back-to-top { left: auto; right: 20px; }
+[dir=ltr] .hero h1 { line-height: 1.25; }
+[dir=ltr] .nav-links { gap: clamp(9px,1.4vw,20px); }
+@media(max-width:640px) {
+  [dir=ltr] .timeline { padding-left: 22px; }
+  [dir=ltr] .timeline-item:before { left: -33px; }
+}
+
+/* فقرة الأهداف */
+.goals { padding-top: 0; }
+.goals p { color: var(--gray); font-size: 16px; max-width: 75ch; }
+
+/* كرت المشروع الأبرز */
+.project-card.featured { grid-column: 1/-1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; }
+.featured .shot { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.fm-nums { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 0 0 13px; }
+.fm-nums li { background: var(--light); border-radius: 10px; padding: 8px 6px; text-align: center; line-height: 1.5; }
+.fm-nums strong { display: block; color: var(--blue); font-size: 20px; }
+.fm-nums span { font-size: 11px; color: var(--gray); font-weight: 700; }
+@media(max-width:850px) { .project-card.featured { grid-template-columns: 1fr; } }

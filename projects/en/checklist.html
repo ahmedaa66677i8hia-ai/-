@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Security Checklist | Ahmed Atef Attaallah</title>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../project.css">
+</head>
+<body>
+<main>
+<a href="../../en.html#projects">← Back to portfolio</a>
+<h1>Device Security Checklist</h1>
+<p class="lead">Tick what you have done to see how well your device is protected.</p>
+<div class="box">
+<div class="meter"><span id="bar"></span></div>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<label class="check"><input type="checkbox"><span>I have updated the operating system and applications.</span></label>
+<label class="check"><input type="checkbox"><span>Antivirus is running and up to date.</span></label>
+<label class="check"><input type="checkbox"><span>The firewall is enabled.</span></label>
+<label class="check"><input type="checkbox"><span>Every account has a different password.</span></label>
+<label class="check"><input type="checkbox"><span>Two-step verification is on for important accounts.</span></label>
+<label class="check"><input type="checkbox"><span>I have a backup of my files.</span></label>
+<label class="check"><input type="checkbox"><span>I do not install software from unknown sources.</span></label>
+<label class="check"><input type="checkbox"><span>I check the link before entering any data.</span></label>
+<label class="check"><input type="checkbox"><span>I changed the default router password.</span></label>
+<label class="check"><input type="checkbox"><span>My Wi-Fi uses WPA2 or WPA3 encryption.</span></label>
+<button type="button" id="reset">Reset</button>
+</div>
+<div class="box">
+<h2>How it works</h2>
+<ul><li>Ten basic steps that reduce the risk of being hacked.</li><li>It calculates your completion rate and saves your choices in your browser.</li><li>This list is for awareness; it does not scan the device.</li></ul>
+<p class="note">A small practice project linked to my Edraak certificate <a href="../../certs/system-protection.pdf" target="_blank" rel="noopener">Protecting Systems from Breaches</a>. The tool runs entirely in your browser and sends no data.</p>
+</div>
+</main>
+<script>
+const boxes = [...document.querySelectorAll("input[type=checkbox]")];
+const KEY = "security-checklist";
+function render() {
+    const done = boxes.filter(b => b.checked).length;
+    const percent = Math.round(done / boxes.length * 100);
+    const bar = document.getElementById("bar");
+    bar.style.width = percent + "%";
+    bar.style.background = percent < 50 ? "#c0392b" : percent < 80 ? "#d68910" : "#1e8449";
+    document.getElementById("verdict").textContent = "Completed " + done + " of " + boxes.length + " (" + percent + "%)";
+    try { localStorage.setItem(KEY, JSON.stringify(boxes.map(b => b.checked))); } catch (e) {}
+}
+try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+    boxes.forEach((b, i) => { b.checked = Boolean(saved[i]); });
+} catch (e) {}
+boxes.forEach(b => b.addEventListener("change", render));
+document.getElementById("reset").addEventListener("click", () => { boxes.forEach(b => { b.checked = false; }); render(); });
+render();
+</script>
+</body>
+</html>
